@@ -1,277 +1,365 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sorteo de Bocina - Novedades el León</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background: linear-gradient(135deg, #FBBF24 0%, #F97316 100%);
-            background-attachment: fixed;
-            overflow-x: hidden;
-        }
-
-        #pantalla-carga {
-            position: fixed;
-            inset: 0;
-            z-index: 50;
-            background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
-        }
-
-        .telon-arriba {
-            transform: translateY(-100%);
-        }
-
-        @keyframes fadeInUp {
-            0% {
-                opacity: 0;
-                transform: translateY(15px) scale(0.98);
-            }
-
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .animate-fade-in {
-            opacity: 0;
-            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* Tipografía SF Pro para la firma */
-        .sf-pro {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa Navideña - Novedades el León</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  body{background:radial-gradient(ellipse at top,#1f6b45 0%,#0f3d2a 55%,#08241a 100%) fixed;overflow-x:hidden}
+  .navidad{font-family:'Mountains of Christmas',Georgia,serif}
+  .sf-pro{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+  #nieve{position:fixed;inset:0;pointer-events:none;z-index:20}
+  #luces{position:fixed;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-around;pointer-events:none;z-index:45;
+    background:linear-gradient(#0a0a0a,#0a0a0a) 0 6px/100% 2px no-repeat}
+  #luces i{width:12px;height:18px;margin-top:6px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:parpadeo 1.6s ease-in-out infinite}
+  @keyframes parpadeo{0%,100%{opacity:1;box-shadow:0 0 14px 4px currentColor}50%{opacity:.35;box-shadow:0 0 4px 1px currentColor}}
+  #pantalla-carga{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    background:repeating-linear-gradient(90deg,#7f1d1d 0 60px,#991b1b 60px 120px);transition:transform 1.2s cubic-bezier(.77,0,.175,1)}
+  .telon-arriba{transform:translateY(-100%)}
+  @keyframes aparece{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .aparece{opacity:0;animation:aparece .6s cubic-bezier(.16,1,.3,1) forwards}
+  @keyframes pop{0%{transform:scale(.5);opacity:0}50%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:1}}
+  .pop{animation:pop .5s cubic-bezier(.175,.885,.32,1.275) forwards}
+  .regalo{position:fixed;top:-40px;z-index:101;pointer-events:none;animation:cae linear forwards}
+  @keyframes cae{to{transform:translateY(110vh) rotate(540deg)}}
+  @media (prefers-reduced-motion:reduce){#luces i,.regalo{animation:none}}
+</style>
 </head>
+<body class="min-h-screen font-sans m-0 overflow-hidden" id="body-container">
 
-<body class="min-h-screen font-sans text-black m-0 overflow-hidden" id="body-container">
+<canvas id="nieve"></canvas>
+<div id="luces"></div>
+<audio id="audio-celebracion" src="https://actions.google.com/sounds/v1/crowds/crowd_cheer.ogg" preload="auto"></audio>
 
-    <!-- Efecto de Sonido (Aplausos para el telón) -->
-    <audio id="audio-aplausos" src="https://actions.google.com/sounds/v1/crowds/light_applause.ogg"
-        preload="auto"></audio>
+<!-- TELÓN -->
+<div id="pantalla-carga">
+  <div class="text-7xl mb-4">🎅</div>
+  <h1 class="navidad text-5xl md:text-7xl text-yellow-300 mb-10 text-center px-4 drop-shadow-[0_4px_0_rgba(0,0,0,.5)]">
+    Rifa Navideña<br>de Don León
+  </h1>
+  <button id="btn-comenzar" class="px-8 py-4 bg-gradient-to-r from-yellow-300 to-yellow-500 text-red-900 font-extrabold text-xl rounded-full shadow-[0_0_30px_rgba(253,224,71,.7)] hover:scale-105 transition-transform animate-pulse">
+    🎄 Abrir el telón
+  </button>
+</div>
 
-    <!-- PANTALLA DE CARGA (TELÓN) -->
-    <div id="pantalla-carga">
-        <h1
-            class="text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-600 mb-10 text-center tracking-widest uppercase px-4 drop-shadow-lg">
-            Bienvenidos a la<br>Rifa de Don León
-        </h1>
-        <button id="btn-comenzar"
-            class="px-8 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-extrabold text-xl rounded-full shadow-[0_0_30px_rgba(251,191,36,0.6)] hover:scale-105 transition-transform animate-pulse">
-            Quitar Telón para Comenzar
-        </button>
+<!-- BOTONES FLOTANTES -->
+<button id="btn-musica" aria-label="Música" class="fixed top-12 left-5 z-40 bg-red-700 hover:bg-red-800 text-2xl p-3 rounded-full shadow-lg transition-transform hover:scale-110">🔇</button>
+<button id="btn-menu-info" aria-label="Información" class="fixed top-12 right-5 z-40 bg-red-700 hover:bg-red-800 text-yellow-200 p-3 rounded-full shadow-lg transition-transform hover:scale-110">
+  <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+
+<!-- MODAL INFO -->
+<div id="modal-info" class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-md hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative aparece border-4 border-red-600">
+    <button id="btn-cerrar-info" aria-label="Cerrar" class="absolute top-4 right-4 text-gray-400 hover:text-red-600 text-2xl leading-none">✕</button>
+    <h2 class="navidad text-3xl text-red-700 mb-4 border-b border-red-100 pb-2">¿Cómo funciona?</h2>
+    <div class="space-y-4 text-sm text-gray-700 font-medium leading-relaxed">
+      <p><strong>¡Feliz Navidad! Bienvenido a la Rifa de Don León.</strong> 🦁🎄</p>
+      <p>Aquí puedes ver a todos los participantes y los premios que se rifan.</p>
+      <p>Mientras llega el sorteo, juega <strong>Elfo Atrapa-Regalos</strong> y rompe tu récord. 🧝</p>
+      <p class="text-center pt-2 font-bold text-gray-900 text-base">💬 Dudas: en nuestro grupo de WhatsApp. ¡Gracias!</p>
+    </div>
+  </div>
+</div>
+
+<!-- AVISO -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] hidden bg-black text-yellow-300 font-bold px-6 py-3 rounded-xl shadow-xl"></div>
+
+<!-- CONTENIDO -->
+<div class="p-6 pb-10 pt-14 relative z-10">
+  <header class="text-center mt-4 mb-8 max-w-2xl mx-auto">
+    <h1 class="navidad text-5xl md:text-6xl text-yellow-300 mb-2 drop-shadow-[0_4px_0_rgba(0,0,0,.45)]">🎄 Novedades el León 🎄</h1>
+    <p class="text-xl font-semibold text-white/90">¡Participa y gana premios navideños!</p>
+
+    <div class="mt-6 flex justify-center gap-3 text-center" role="timer">
+      <div class="bg-red-700 text-yellow-200 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-300/40"><span id="cd-dias" class="text-3xl font-black block">00</span><span class="text-[10px] font-bold text-white/80">Días</span></div>
+      <div class="text-3xl font-black text-yellow-300 pt-2">:</div>
+      <div class="bg-red-700 text-yellow-200 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-300/40"><span id="cd-horas" class="text-3xl font-black block">00</span><span class="text-[10px] font-bold text-white/80">Hrs</span></div>
+      <div class="text-3xl font-black text-yellow-300 pt-2">:</div>
+      <div class="bg-red-700 text-yellow-200 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-300/40"><span id="cd-min" class="text-3xl font-black block">00</span><span class="text-[10px] font-bold text-white/80">Min</span></div>
+      <div class="text-3xl font-black text-yellow-300 pt-2">:</div>
+      <div class="bg-red-700 text-yellow-200 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-300/40"><span id="cd-seg" class="text-3xl font-black block">00</span><span class="text-[10px] font-bold text-white/80">Seg</span></div>
+    </div>
+    <p id="fecha-texto" class="text-sm font-bold text-white/80 mt-3"></p>
+  </header>
+
+  <main class="w-full max-w-3xl mx-auto">
+    <div class="bg-white/95 p-6 md:p-8 rounded-2xl shadow-2xl border-4 border-red-600 mb-10">
+      <h2 class="navidad text-3xl mb-6 text-green-900 border-b border-red-200 pb-4 flex items-center">
+        Participantes
+        <span id="contador-participantes" class="ml-3 text-sm font-black text-red-800 bg-red-100 px-3 py-1 rounded-lg">0</span>
+      </h2>
+      <div id="lista-participantes" class="grid gap-3 sm:grid-cols-2"></div>
     </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <div class="p-6 pb-10">
-        <header class="text-center mt-6 mb-8 w-full max-w-2xl mx-auto">
-            <h1 class="text-5xl font-extrabold text-black mb-2 uppercase tracking-wide drop-shadow-md">Novedades el León
-            </h1>
-            <p class="text-xl font-semibold text-black/80">Gran Rifa de Bocina</p>
-
-            <!-- CONTADOR REGRESIVO -->
-            <div class="mt-6 flex justify-center gap-3 text-center">
-                <div
-                    class="bg-black text-yellow-400 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-500/30">
-                    <span id="cd-dias" class="text-3xl font-black block">00</span>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">Días</span>
-                </div>
-                <div class="text-3xl font-black text-black pt-2">:</div>
-                <div
-                    class="bg-black text-yellow-400 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-500/30">
-                    <span id="cd-horas" class="text-3xl font-black block">00</span>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">Hrs</span>
-                </div>
-                <div class="text-3xl font-black text-black pt-2">:</div>
-                <div
-                    class="bg-black text-yellow-400 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-500/30">
-                    <span id="cd-min" class="text-3xl font-black block">00</span>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">Min</span>
-                </div>
-                <div class="text-3xl font-black text-black pt-2">:</div>
-                <div
-                    class="bg-black text-yellow-400 rounded-xl p-3 min-w-[4.5rem] shadow-lg border border-yellow-500/30">
-                    <span id="cd-seg" class="text-3xl font-black block">00</span>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">Seg</span>
-                </div>
-            </div>
-            <p class="text-sm font-bold text-black/70 mt-3 uppercase tracking-wider">Para el gran sorteo (20 Nov 2026)
-</p>
-        </header>
-
-        <main class="w-full max-w-3xl mx-auto">
-            <div class="bg-white/95 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-2xl border border-orange-300 mb-10">
-                <h2
-                    class="text-2xl font-bold mb-6 text-black border-b border-orange-200 pb-4 flex justify-between items-center">
-                    <div class="flex items-center">
-                        Participantes
-                        <!-- Contador en tiempo real de clientes -->
-                        <span id="contador-participantes"
-                            class="ml-3 text-sm font-black text-orange-800 bg-orange-200 px-3 py-1 rounded-lg shadow-inner">
-                            0
-                        </span>
-                    </div>
-                </h2>
-
-                <div id="lista-participantes" class="space-y-4">
-                    <!-- Se llena automáticamente -->
-                </div>
-            </div>
-
-            <!-- FIRMA JASSOS ESTUDIOS (Minimalista SF Pro con Link a Instagram) -->
-            <footer class="mt-16 text-center">
-                <a href="https://www.instagram.com/jassosestudioss?cplk=MW9vYmtheTJxamdsZg%3D%3D" target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-block sf-pro text-black/40 hover:text-orange-900 text-[11px] font-semibold uppercase tracking-[0.25em] transition-colors duration-300 cursor-pointer">
-                    Jassos Estudios
-                </a>
-            </footer>
-        </main>
+    <!-- GANADORES -->
+    <div id="caja-ganadores" class="hidden bg-yellow-50 border-4 border-yellow-400 rounded-2xl p-6 mb-10 shadow-xl">
+      <h2 class="navidad text-3xl text-red-700 mb-4">🏆 Ganadores</h2>
+      <ol id="lista-ganadores" class="space-y-2 font-bold text-lg"></ol>
     </div>
 
-    <script>
-        // ====================================================================
-        // 🛠️ ZONA DE EDICIÓN MANUAL: AGREGA A TUS CLIENTES AQUÍ
-        // Esta lista debe ser igual a la del panel de administración
-        // ====================================================================
-        const clientes = [
-              { nombre: "Oscar Rodriguez", telefono: "639-167-4076", compra: 1050 },
-            { nombre: "Aracely Lara Romero", telefono: "639-115-3087", compra: 150 },
-            { nombre: "Adriana Rivera", telefono: "639-119-0979", compra: 150 },
-              { nombre: "Reina Esmeralda", telefono: "639-398-2389", compra: 150 },
-              { nombre: "Cesar Saenz", telefono: "639-399-4647", compra: 150 },
-              { nombre: "Daniela Jasso", telefono: "639-160-7624", compra: 300 },
-              { nombre: "Diana Reyes", telefono: "656-309-4251", compra: 150 },
-              { nombre: "Ana Amparan", telefono: "639-107-5232", compra: 450 },
-            { nombre: "Cinthia Torres", telefono: "639-124-1419", compra: 450 },
-             { nombre: "Antonio Castillo", telefono: "614-131-4774", compra: 150 },
-             { nombre: "Luis Magdaleno", telefono: "639-134-1844", compra: 300 },
-             { nombre: "Luisa Rios", telefono: "639-160-1292", compra: 150 },
-             { nombre: "Armando Alvidrez", telefono: "639-100-1614", compra: 300 },
-             { nombre: "Brandon Rosales", telefono: "639-175-4163", compra: 300 },
-             { nombre: "Saul Bravo", telefono: "639-117-3622", compra: 150 }
-        ];
+    <div class="text-center mt-10 mb-10">
+      <p id="aviso-premio" class="inline-block bg-yellow-100 border-2 border-yellow-500 text-red-900 font-bold text-sm px-6 py-3 rounded-xl"></p>
+    </div>
 
-        // ====================================================================
-        // ⏱️ LÓGICA DEL CONTADOR (6 DE NOVIEMBRE 2026)
-        // ====================================================================
-       
-const fechaSorteo = new Date("November 20, 2026 18:00:00").getTime();
-        const actualizarContador = setInterval(function () {
-            const ahora = new Date().getTime();
-            const distancia = fechaSorteo - ahora;
+    <section class="bg-slate-900/90 border-4 border-yellow-400 rounded-2xl p-5 md:p-6 shadow-2xl text-center">
+      <h2 class="navidad text-3xl md:text-4xl text-yellow-300 mb-1">🧝 Elfo Atrapa-Regalos</h2>
+      <p class="text-white/80 text-sm mb-4">Desliza para mover al elfo, atrapa regalos y evita el carbón.</p>
+      <canvas id="juego" width="420" height="520" class="w-full max-w-[420px] mx-auto block rounded-2xl touch-none border-2 border-white/20"></canvas>
+      <button id="btn-jugar" class="mt-5 px-8 py-3 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-black text-xl rounded-xl border-b-4 border-green-900 active:border-b-0 active:translate-y-1">▶ Jugar</button>
+    </section>
 
-            const dias = Math.floor(distancia / (1000 * 60 * 60 * 24));
-            const horas = Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
-            const segundos = Math.floor((distancia % (1000 * 60)) / 1000);
+    <footer class="mt-16 text-center">
+      <p class="sf-pro text-white/40 text-[11px] font-semibold uppercase tracking-[0.25em]">Jassos Estudios</p>
+    </footer>
+  </main>
+</div>
 
-            document.getElementById("cd-dias").innerText = dias.toString().padStart(2, '0');
-            document.getElementById("cd-horas").innerText = horas.toString().padStart(2, '0');
-            document.getElementById("cd-min").innerText = minutos.toString().padStart(2, '0');
-            document.getElementById("cd-seg").innerText = segundos.toString().padStart(2, '0');
+<script>
+// ====================================================================
+// 🛠️ CONFIGURACIÓN: edita aquí
+// ====================================================================
+const CONFIG = {
+  fechaSorteo: "2026-12-31T18:00:00",
+  premios: ["🎤 Micrófono de karaoke", "🎤 Micrófono de karaoke", "🔊 Bocina"], // premio del #1, #2 y #3
+  // Después del sorteo, escribe aquí los ganadores en orden (#1, #2, #3), tal como aparecen en la lista.
+  // Ejemplo: ganadores: ["Ana Amparan", "Saul Bravo", "Oscar Rodriguez"]
+  ganadores: []
+};
+const clientes = ["Oscar Rodriguez", "Aracely Lara Romero", "Adriana Rivera", "Reina Esmeralda", "Cesar Saenz", "Daniela Jasso", "Diana Reyes", "Ana Amparan", "Cinthia Torres", "Antonio Castillo", "Luis Magdaleno", "Luisa Rios", "Armando Alvidrez", "Brandon Rosales", "Saul Bravo"];
 
-            if (distancia < 0) {
-                clearInterval(actualizarContador);
-                document.getElementById("cd-dias").innerText = "00";
-                document.getElementById("cd-horas").innerText = "00";
-                document.getElementById("cd-min").innerText = "00";
-                document.getElementById("cd-seg").innerText = "00";
-            }
-        }, 1000);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-        // ====================================================================
-        // ⚙️ LÓGICA DE INTERFAZ Y CLIENTES (Versión Pública)
-        // ====================================================================
+function aviso(txt) { const t = $('toast'); t.textContent = txt; t.classList.remove('hidden'); clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.add('hidden'), 3000); }
 
-        function determinarSiEsMujer(nombreCompleto) {
-            const primerNombre = nombreCompleto.trim().split(' ')[0].toLowerCase();
-            const excepcionesMujer = ['carmen', 'isabel', 'beatriz', 'ruth', 'judith', 'guadalupe', 'rosario', 'inés', 'ines', 'abigail', 'raquel', 'esther', 'flor', 'luz'];
-            const excepcionesHombre = ['jose', 'josé', 'luca', 'andrea', 'josua'];
+// ====================================================================
+// 🎄 DECORACIÓN: luces y nieve
+// ====================================================================
+const colores = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'];
+for (let i = 0; i < 24; i++) {
+  const l = document.createElement('i');
+  l.style.cssText = `background:${colores[i % 5]};color:${colores[i % 5]};animation-delay:${(i % 5) * .3}s`;
+  $('luces').appendChild(l);
+}
 
-            if (excepcionesHombre.includes(primerNombre)) return false;
-            if (excepcionesMujer.includes(primerNombre)) return true;
-            return primerNombre.endsWith('a');
-        }
+(function nieve() {
+  const cv = $('nieve'), ctx = cv.getContext('2d');
+  let copos = [];
+  const ajustar = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  ajustar(); addEventListener('resize', ajustar);
+  const total = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 90;
+  for (let i = 0; i < total; i++) copos.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 3, v: .5 + Math.random() * 1.5, d: Math.random() * 6 });
+  (function dibujar(t = 0) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    copos.forEach(c => {
+      c.y += c.v; c.x += Math.sin(t / 1000 + c.d) * .6;
+      if (c.y > cv.height) { c.y = -5; c.x = Math.random() * cv.width; }
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();
+    });
+    requestAnimationFrame(dibujar);
+  })();
+})();
 
-        const getSiluetaHombre = (clases) => `
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="${clases}">
-                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>`;
+function lluviaDeRegalos() {
+  const emojis = ['🎁', '🎄', '⭐', '❄️', '🔔', '🎅'];
+  for (let i = 0; i < 40; i++) {
+    const e = document.createElement('span');
+    e.className = 'regalo';
+    e.textContent = emojis[i % emojis.length];
+    e.style.cssText = `left:${Math.random() * 100}vw;font-size:${24 + Math.random() * 28}px;animation-duration:${2.5 + Math.random() * 3}s;animation-delay:${Math.random() * 1.5}s`;
+    document.body.appendChild(e);
+    setTimeout(() => e.remove(), 7500);
+  }
+}
 
-        const getSiluetaMujer = (clases) => `
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="${clases}">
-                <path d="M12 2C9.24 2 7 4.24 7 7c0 1.25.46 2.4 1.22 3.28C6.91 11.66 6 13.68 6 16v5h12v-5c0-2.32-.91-4.34-2.22-5.72C16.54 9.4 17 8.25 17 7c0-2.76-2.24-5-5-5zm0 1.5c1.93 0 3.5 1.57 3.5 3.5 0 .9-.35 1.72-.92 2.33C13.88 8.65 13 8 12 8s-1.88.65-2.58 1.33c-.57-.61-.92-1.43-.92-2.33 0-1.93 1.57-3.5 3.5-3.5zm-4.5 12.5c0-1.65 1.05-3.08 2.54-3.66C10.65 13 11.3 13.5 12 13.5s1.35-.5 1.96-1.16c1.49.58 2.54 2.01 2.54 3.66V19.5h-9v-3z"/>
-            </svg>`;
+// ====================================================================
+// 🎵 MÚSICA: "Jingle Bells" generada con Web Audio (sin archivos)
+// ====================================================================
+const N = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
+const melodia = [
+  ['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+  ['F',1],['F',1],['F',1],['F',1],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]
+];
+let ctxAudio = null, musicaOn = false, idxNota = 0, timerNota;
+function tocarNota() {
+  if (!musicaOn) return;
+  const [n, beats] = melodia[idxNota], dur = beats * .26, t = ctxAudio.currentTime;
+  [1, 2].forEach((mult, k) => {
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = k ? 'sine' : 'triangle'; o.frequency.value = N[n] * mult;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(k ? .03 : .09, t + .02);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur + .3);
+    o.connect(g).connect(ctxAudio.destination); o.start(t); o.stop(t + dur + .35);
+  });
+  idxNota = (idxNota + 1) % melodia.length;
+  timerNota = setTimeout(tocarNota, dur * 1000 + (idxNota === 0 ? 800 : 30));
+}
+function alternarMusica(forzar) {
+  ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+  musicaOn = forzar ?? !musicaOn;
+  $('btn-musica').textContent = musicaOn ? '🔊' : '🔇';
+  clearTimeout(timerNota);
+  if (musicaOn) { ctxAudio.resume(); tocarNota(); }
+}
+$('btn-musica').addEventListener('click', () => alternarMusica());
 
-        const contenedor = document.getElementById('lista-participantes');
+// ====================================================================
+// ⏱️ CONTADOR
+// ====================================================================
+const fechaSorteo = new Date(CONFIG.fechaSorteo).getTime();
+$('fecha-texto').textContent = 'Para el gran sorteo navideño (' + new Date(fechaSorteo).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + ')';
+function actualizarContador() {
+  const d = Math.max(0, fechaSorteo - Date.now());
+  const v = { 'cd-dias': d / 864e5, 'cd-horas': d % 864e5 / 36e5, 'cd-min': d % 36e5 / 6e4, 'cd-seg': d % 6e4 / 1e3 };
+  for (const k in v) $(k).textContent = String(Math.floor(v[k])).padStart(2, '0');
+}
+actualizarContador(); setInterval(actualizarContador, 1000);
 
-        function renderizarClientes() {
-            contenedor.innerHTML = '';
+// ====================================================================
+// 👥 CLIENTES
+// ====================================================================
+function determinarSiEsMujer(nombre) {
+  const p = nombre.trim().split(' ')[0].toLowerCase();
+  const mujer = ['carmen','isabel','beatriz','ruth','judith','guadalupe','rosario','inés','ines','abigail','raquel','esther','flor','luz'];
+  const hombre = ['jose','josé','luca','andrea','josua'];
+  if (hombre.includes(p)) return false;
+  if (mujer.includes(p)) return true;
+  return p.endsWith('a');
+}
+const silueta = (mujer, cls) => mujer
+  ? `<svg viewBox="0 0 24 24" fill="currentColor" class="${cls}"><path d="M12 2C9.24 2 7 4.24 7 7c0 1.25.46 2.4 1.22 3.28C6.91 11.66 6 13.68 6 16v5h12v-5c0-2.32-.91-4.34-2.22-5.72C16.54 9.4 17 8.25 17 7c0-2.76-2.24-5-5-5zm0 1.5c1.93 0 3.5 1.57 3.5 3.5 0 .9-.35 1.72-.92 2.33C13.88 8.65 13 8 12 8s-1.88.65-2.58 1.33c-.57-.61-.92-1.43-.92-2.33 0-1.93 1.57-3.5 3.5-3.5zm-4.5 12.5c0-1.65 1.05-3.08 2.54-3.66C10.65 13 11.3 13.5 12 13.5s1.35-.5 1.96-1.16c1.49.58 2.54 2.01 2.54 3.66V19.5h-9v-3z"/></svg>`
+  : `<svg viewBox="0 0 24 24" fill="currentColor" class="${cls}"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
-            // Actualizar cantidad de clientes en tiempo real
-            document.getElementById('contador-participantes').innerText = `${clientes.length} Participantes`;
+function renderizarClientes() {
+  $('contador-participantes').textContent = clientes.length + ' participantes';
+  $('lista-participantes').innerHTML = clientes.map((n, i) => {
+    const gano = CONFIG.ganadores.includes(n);
+    return `<div class="aparece p-3 rounded-xl border-2 flex items-center gap-3 ${gano ? 'bg-yellow-50 border-yellow-400' : 'bg-red-50 border-red-300'}" style="animation-delay:${i * .08 + .3}s">
+      <div class="h-11 w-11 min-w-[2.75rem] rounded-full flex items-center justify-center bg-gradient-to-br from-red-500 to-green-700 text-white">${silueta(determinarSiEsMujer(n), 'w-6 h-6')}</div>
+      <p class="font-extrabold text-lg text-black">${esc(n)}</p>${gano ? '<span class="ml-auto text-xl">🏆</span>' : ''}</div>`;
+  }).join('');
+}
 
-            clientes.forEach((cliente, index) => {
-                // Sigue calculando los boletos solo para saber de qué color pintar la tarjeta
-                const boletos = Math.floor(cliente.compra / 150);
-                const alcanzoMeta = boletos > 0;
-                const esMujer = determinarSiEsMujer(cliente.nombre);
-                const iconoAsignado = esMujer ? getSiluetaMujer("w-6 h-6") : getSiluetaHombre("w-6 h-6");
+function renderizarGanadores() {
+  const g = CONFIG.ganadores;
+  $('caja-ganadores').classList.toggle('hidden', !g.length);
+  $('lista-ganadores').innerHTML = g.map((n, k) => `<li>🏆 #${k + 1} — ${esc(n)} <span class="text-red-600">${esc(CONFIG.premios[k] || '')}</span></li>`).join('');
+  $('aviso-premio').textContent = '🎁 Premios: ' + CONFIG.premios.map((p, k) => `#${k + 1} ${p}`).join('  •  ');
+}
 
-                const div = document.createElement('div');
-                div.className = `animate-fade-in p-4 rounded-xl border flex items-center transition-all shadow-sm ${alcanzoMeta ? 'bg-orange-50 border-orange-300' : 'bg-gray-100 border-gray-300 opacity-90'}`;
-                div.style.animationDelay = `${(index * 0.15) + 0.3}s`;
+// ====================================================================
+// 🧝 MINIJUEGO: ELFO ATRAPA-REGALOS
+// ====================================================================
+(function juego() {
+  const cv = $('juego'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const FUENTE = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  const TIPOS = [{ e: '🎁', p: 10, w: 55 }, { e: '🍪', p: 20, w: 20 }, { e: '⭐', p: 50, w: 8 }, { e: '🪨', p: 0, w: 22, malo: true }];
+  const pesoTotal = TIPOS.reduce((s, t) => s + t.w, 0);
+  let estado = 'inicio', elfoX = W / 2, meta = W / 2, puntos = 0, vidas = 3, combo = 0, items = [], textos = [], spawn = 0, ultimo = 0, sacudida = 0, nuevoRecord = false, mejor = 0;
+  try { mejor = +localStorage.getItem('elfo-mejor') || 0; } catch (e) {}
 
-                // Aquí SE OCULTAN todos los datos sensibles, solo se muestra nombre e icono
-                const htmlContent = `
-                    <div class="h-12 w-12 min-w-[3rem] rounded-full flex items-center justify-center font-black shadow-inner mr-4
-                        ${alcanzoMeta ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-black border border-orange-600' : 'bg-gray-300 text-gray-700'}">
-                        ${iconoAsignado}
-                    </div>
-                    <div>
-                        <p class="font-extrabold text-xl text-black">${cliente.nombre}</p>
-                        ${alcanzoMeta
-                        ? `<p class="text-xs font-bold text-orange-600 uppercase tracking-wider mt-0.5">Participando en la rifa</p>`
-                        : `<p class="text-xs font-bold text-gray-500 uppercase tracking-wider mt-0.5">Meta en progreso</p>`
-                    }
-                    </div>
-                `;
+  const elegir = () => { let r = Math.random() * pesoTotal; for (const t of TIPOS) if ((r -= t.w) < 0) return t; return TIPOS[0]; };
+  const mult = () => Math.min(5, 1 + Math.floor(combo / 5));
+  const rango = p => p < 150 ? 'Elfo aprendiz' : p < 400 ? 'Ayudante de Santa' : p < 800 ? 'Maestro juguetero' : 'Jefe de los elfos';
+  const mover = ev => { const r = cv.getBoundingClientRect(); meta = Math.max(30, Math.min(W - 30, (ev.clientX - r.left) * W / r.width)); };
+  cv.addEventListener('pointermove', mover);
+  cv.addEventListener('pointerdown', mover);
+  addEventListener('keydown', ev => {
+    if (estado !== 'jugando' || !ev.key.startsWith('Arrow')) return;
+    ev.preventDefault();
+    meta = Math.max(30, Math.min(W - 30, meta + (ev.key === 'ArrowLeft' ? -70 : ev.key === 'ArrowRight' ? 70 : 0)));
+  });
 
-                div.innerHTML = htmlContent;
-                contenedor.appendChild(div);
-            });
-        }
+  function empezar() {
+    estado = 'jugando'; puntos = 0; vidas = 3; combo = 0; items = []; textos = []; spawn = 0; nuevoRecord = false; elfoX = meta = W / 2;
+    $('btn-jugar').disabled = true; $('btn-jugar').textContent = '🧝 ¡Atrapa!';
+    ultimo = performance.now(); requestAnimationFrame(bucle);
+  }
+  function fin() {
+    estado = 'fin';
+    if (puntos > mejor) { mejor = puntos; nuevoRecord = true; try { localStorage.setItem('elfo-mejor', mejor); } catch (e) {} lluviaDeRegalos(); }
+    $('btn-jugar').disabled = false; $('btn-jugar').textContent = '🔄 Jugar otra vez';
+    dibujar();
+  }
 
-        // ====================================================================
-        // EVENTO DEL TELÓN INICIAL
-        // ====================================================================
-        document.getElementById('btn-comenzar').addEventListener('click', function () {
-            const audio = document.getElementById('audio-aplausos');
-            audio.volume = 0.6;
-            audio.play().catch(e => console.log("Audio bloqueado", e));
+  function bucle(ts) {
+    if (estado !== 'jugando') return;
+    const dt = Math.min(.05, (ts - ultimo) / 1000); ultimo = ts;
+    const vel = Math.min(560, 170 + puntos * .35);               // se acelera con los puntos
+    elfoX += (meta - elfoX) * Math.min(1, dt * 14);
+    if ((spawn -= dt) <= 0) { items.push({ x: 25 + Math.random() * (W - 50), y: -30, t: elegir() }); spawn = Math.max(.32, .85 - puntos / 1400); }
+    items.forEach(it => it.y += vel * dt * (it.t.malo ? 1.1 : 1));
+    items = items.filter(it => {
+      if (it.y > H - 80 && it.y < H - 20 && Math.abs(it.x - elfoX) < 42) {
+        if (it.t.malo) { vidas--; combo = 0; sacudida = .3; textos.push({ x: it.x, y: it.y, s: '💔', a: 1 }); }
+        else { combo++; const pts = it.t.p * mult(); puntos += pts; textos.push({ x: it.x, y: it.y, s: '+' + pts, a: 1 }); }
+        return false;
+      }
+      if (it.y > H + 20) { if (!it.t.malo) combo = 0; return false; }   // regalo perdido rompe el combo
+      return true;
+    });
+    textos.forEach(t => { t.y -= 40 * dt; t.a -= dt * 1.3; });
+    textos = textos.filter(t => t.a > 0);
+    sacudida = Math.max(0, sacudida - dt);
+    dibujar();
+    if (vidas <= 0) return fin();
+    requestAnimationFrame(bucle);
+  }
 
-            const pantallaCarga = document.getElementById('pantalla-carga');
-            pantallaCarga.classList.add('telon-arriba');
-            document.getElementById('body-container').classList.remove('overflow-hidden');
+  function dibujar() {
+    g.save();
+    if (sacudida) g.translate((Math.random() - .5) * 8, 0);
+    const f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#0b1d3a'); f.addColorStop(1, '#1e4d7a');
+    g.fillStyle = f; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#f1f5f9'; g.fillRect(0, H - 22, W, 22);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '36px ' + FUENTE; items.forEach(it => g.fillText(it.t.e, it.x, it.y));
+    g.font = '56px ' + FUENTE; g.fillText('🧝', elfoX, H - 48);
+    g.font = 'bold 18px sans-serif'; g.fillStyle = '#fde047';
+    textos.forEach(t => { g.globalAlpha = t.a; g.fillText(t.s, t.x, t.y); }); g.globalAlpha = 1;
+    // marcador
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = 'bold 20px ' + FUENTE; g.fillText('⭐ ' + puntos, 14, 24);
+    g.textAlign = 'right'; g.fillText('❤️'.repeat(Math.max(0, vidas)), W - 14, 24);
+    g.textAlign = 'center'; g.font = 'bold 14px sans-serif'; g.fillStyle = '#fde047';
+    g.fillText('Récord ' + mejor + (combo >= 5 ? '   🔥 x' + mult() : ''), W / 2, 24);
+    if (estado !== 'jugando') {
+      g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif';
+      if (estado === 'inicio') {
+        g.fillText('¡Ayuda al elfo!', W / 2, 170);
+        g.font = '17px ' + FUENTE;
+        ['🎁 +10    🍪 +20    ⭐ +50', '🪨 Carbón: pierdes una vida', '¡Atrapa seguidos y multiplica tus puntos!'].forEach((t, k) => g.fillText(t, W / 2, 230 + k * 36));
+      } else {
+        g.fillText('¡Fin del juego!', W / 2, 160);
+        g.font = 'bold 22px sans-serif'; g.fillText('Puntos: ' + puntos, W / 2, 215);
+        g.font = '18px sans-serif'; g.fillText(rango(puntos), W / 2, 255);
+        if (nuevoRecord) { g.fillStyle = '#fde047'; g.font = 'bold 22px ' + FUENTE; g.fillText('🏆 ¡Nuevo récord!', W / 2, 305); }
+      }
+    }
+    g.restore();
+  }
+  $('btn-jugar').addEventListener('click', empezar);
+  dibujar();
+})();
 
-            renderizarClientes();
-
-            setTimeout(() => {
-                pantallaCarga.remove();
-            }, 1200);
-        });
-
-    </script>
+// ====================================================================
+// 🪟 MENÚ Y TELÓN
+// ====================================================================
+$('btn-menu-info').addEventListener('click', () => $('modal-info').classList.replace('hidden', 'flex'));
+$('btn-cerrar-info').addEventListener('click', () => $('modal-info').classList.replace('flex', 'hidden'));
+$('btn-comenzar').addEventListener('click', () => {
+  const p = $('pantalla-carga');
+  p.classList.add('telon-arriba');
+  $('body-container').classList.remove('overflow-hidden');
+  alternarMusica(true);
+  renderizarClientes(); renderizarGanadores();
+  setTimeout(() => p.remove(), 1200);
+});
+</script>
 </body>
-
 </html>
